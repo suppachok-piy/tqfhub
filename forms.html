@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ดาวน์โหลดแบบฟอร์ม - SRU Curriculum Portal</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="global.css?v=1.6">
+  <!-- Central API and Utils -->
+  <script src="api.js?v=1.6"></script>
+</head>
+<body>
+
+  <!-- Floating Mesh Gradient Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <!-- Main Container -->
+  <div class="container">
+    
+    <div class="back-nav-container">
+      <a href="index.html" class="back-link">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+        </svg>
+        <span>กลับหน้าแรก</span>
+      </a>
+    </div>
+
+    <div class="admin-wrapper" style="display: flex; justify-content: center; width: 100%;">
+      <div class="admin-card" style="width: 100%; max-width: 1000px;">
+        <div class="admin-header" style="margin-bottom: 2rem;">
+          <div class="admin-title-area">
+            <h2>ดาวน์โหลดแบบฟอร์ม</h2>
+          </div>
+        </div>
+
+        <div id="category-filter-container" class="filter-container">
+          <!-- Dynamic filter tabs -->
+        </div>
+
+        <div class="table-responsive">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th style="width: 60px; text-align: center;">ลำดับ</th>
+                <th style="width: 150px; text-align: center;">หมวดหมู่</th>
+                <th>ชื่อแบบฟอร์ม</th>
+                <th style="width: 150px; text-align: center;">วันที่อัปเดต</th>
+                <th style="width: 180px; text-align: center;">ผู้บันทึกข้อมูล</th>
+                <th style="width: 100px; text-align: center;">ดาวน์โหลด</th>
+              </tr>
+            </thead>
+            <tbody id="public-forms-body">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 3rem 1.5rem;">
+                  กำลังโหลดข้อมูล...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 SRU Curriculum Portal. พัฒนาโดย นายศุภโชค ปิยกาญจน์</p>
+  </footer>
+
+  <!-- Script logics -->
+  <script>
+    let activeCategoryId = null;
+
+    const renderForms = async () => {
+      const tbody = document.getElementById('public-forms-body');
+      const filterContainer = document.getElementById('category-filter-container');
+      if (!tbody) return;
+      
+      const [forms, categories] = await Promise.all([
+        TqfApi.getForms(),
+        TqfApi.getFormCategories()
+      ]);
+
+      const categoryMap = {};
+      categories.forEach(c => categoryMap[c.id] = c.name);
+
+      // Render filter tabs
+      if (filterContainer) {
+        filterContainer.innerHTML = '';
+        
+        // "All" tab
+        const allTab = document.createElement('button');
+        allTab.className = activeCategoryId === null ? 'filter-tab active' : 'filter-tab';
+        allTab.textContent = 'ทั้งหมด';
+        allTab.addEventListener('click', () => {
+          activeCategoryId = null;
+          document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+          allTab.classList.add('active');
+          filterRows();
+        });
+        filterContainer.appendChild(allTab);
+
+        // Category tabs
+        categories.forEach(cat => {
+          const tab = document.createElement('button');
+          tab.className = activeCategoryId === cat.id ? 'filter-tab active' : 'filter-tab';
+          tab.textContent = cat.name;
+          tab.addEventListener('click', () => {
+            activeCategoryId = cat.id;
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            filterRows();
+          });
+          filterContainer.appendChild(tab);
+        });
+      }
+
+      forms.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+      const filterRows = () => {
+        tbody.innerHTML = '';
+        const filtered = activeCategoryId 
+          ? forms.filter(f => f.categoryId === activeCategoryId)
+          : forms;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 3rem 1.5rem;">
+                ไม่มีแบบฟอร์มในหมวดหมู่นี้
+              </td>
+            </tr>
+          `;
+          sendHeight();
+          return;
+        }
+
+        filtered.forEach((form, index) => {
+          const tr = document.createElement('tr');
+          
+          const actionBtn = `
+            <a href="${TqfUtils.escapeHTML(form.linkUrl)}" target="_blank" rel="noopener noreferrer" class="btn-action-round-blue" title="ดาวน์โหลดแบบฟอร์ม">
+              <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;">
+                <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+              </svg>
+            </a>
+          `;
+
+          const categoryTag = form.categoryId && categoryMap[form.categoryId]
+            ? `<span class="category-tag">${TqfUtils.escapeHTML(categoryMap[form.categoryId])}</span>`
+            : `<span class="category-tag" style="background: rgba(255, 255, 255, 0.05); color: var(--color-text-muted); border: 1px dashed rgba(255, 255, 255, 0.1);">ทั่วไป</span>`;
+
+          tr.innerHTML = `
+            <td style="text-align: center; font-weight: 500;">${index + 1}</td>
+            <td style="text-align: center;">${categoryTag}</td>
+            <td>
+              <div style="font-weight: 600; color: var(--color-text-primary); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span>${TqfUtils.escapeHTML(form.name)}</span>
+              </div>
+            </td>
+            <td style="text-align: center;">
+              <span style="font-size: 0.85rem; font-weight: 500; color: var(--color-text-primary);">
+                ${TqfUtils.formatThaiDate(form.updatedDate)}
+              </span>
+            </td>
+            <td style="text-align: center;">
+              <span style="font-size: 0.85rem; color: var(--color-text-secondary); font-weight: 500;">
+                ${TqfUtils.escapeHTML(form.createdByName || 'ผู้ดูแลระบบ')}
+              </span>
+            </td>
+            <td style="text-align: center;">
+              ${actionBtn}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+        sendHeight();
+      };
+
+      filterRows();
+    };
+
+    // --- Iframe Auto-Resize ---
+    const sendHeight = () => {
+      const isIframe = window.self !== window.top;
+      if (isIframe) {
+        const height = document.body.scrollHeight || document.documentElement.scrollHeight;
+        window.parent.postMessage({ type: 'resize-iframe', height: height }, '*');
+      }
+    };
+
+    const checkAndSetupIframe = () => {
+      const isIframe = window.self !== window.top;
+      if (isIframe) {
+        const style = document.createElement('style');
+        style.textContent = `
+          html, body {
+            min-height: auto !important;
+            height: auto !important;
+            overflow-y: hidden !important;
+          }
+        `;
+        document.head.appendChild(style);
+
+        window.addEventListener('load', sendHeight);
+        window.addEventListener('resize', sendHeight);
+        
+        const observer = new MutationObserver(sendHeight);
+        observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+        
+        if (window.ResizeObserver) {
+          const resizeObserver = new ResizeObserver(() => sendHeight());
+          resizeObserver.observe(document.body);
+        }
+        
+        sendHeight();
+      }
+    };
+
+    checkAndSetupIframe();
+    window.addEventListener('DOMContentLoaded', renderForms);
+  </script>
+</body>
+</html>

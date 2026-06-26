@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SRU Curriculum Portal</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="global.css?v=1.6">
+</head>
+<body>
+
+  <!-- Floating Mesh Gradient Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <!-- Main Container -->
+  <div class="container">
+    
+    <!-- View: Home -->
+    <div id="view-home" class="view-section active">
+      <div class="portal-hero">
+        <div class="portal-header-row">
+          <div class="portal-logo">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+            </svg>
+          </div>
+          <h1>SRU Curriculum Portal</h1>
+        </div>
+      </div>
+
+      <div class="grid-menu">
+        <a href="regulations.html" class="menu-card">
+          <div class="menu-card-icon" style="background: rgba(2, 132, 199, 0.1); color: var(--color-accent-blue);">
+            <svg viewBox="0 0 24 24">
+              <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+            </svg>
+          </div>
+          <h3>ระเบียบข้อบังคับ</h3>
+        </a>
+
+        <a href="forms.html" class="menu-card">
+          <div class="menu-card-icon" style="background: rgba(79, 70, 229, 0.1); color: var(--color-accent-indigo);">
+            <svg viewBox="0 0 24 24">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+          </div>
+          <h3>ดาวน์โหลดแบบฟอร์ม</h3>
+        </a>
+
+        <a href="admin.html" class="menu-card" id="menu-card-admin">
+          <div class="menu-card-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+            <svg viewBox="0 0 24 24">
+              <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            </svg>
+          </div>
+          <h3 id="admin-card-title">สำหรับผู้ดูแลระบบ</h3>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 SRU Curriculum Portal. พัฒนาโดย นายศุภโชค ปิยกาญจน์</p>
+  </footer>
+
+  <!-- Script logics -->
+  <script>
+    // --- Iframe Auto-Resize and Height Feedback Loop Prevention ---
+    const sendHeight = () => {
+      const isIframe = window.self !== window.top;
+      if (isIframe) {
+        const height = document.body.scrollHeight || document.documentElement.scrollHeight;
+        window.parent.postMessage({ type: 'resize-iframe', height: height }, '*');
+      }
+    };
+
+    const checkAndSetupIframe = () => {
+      const isIframe = window.self !== window.top;
+      if (isIframe) {
+        const style = document.createElement('style');
+        style.textContent = `
+          html, body {
+            min-height: auto !important;
+            height: auto !important;
+            overflow-y: hidden !important;
+          }
+        `;
+        document.head.appendChild(style);
+
+        window.addEventListener('load', sendHeight);
+        window.addEventListener('resize', sendHeight);
+        
+        const observer = new MutationObserver(sendHeight);
+        observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+        
+        if (window.ResizeObserver) {
+          const resizeObserver = new ResizeObserver(() => sendHeight());
+          resizeObserver.observe(document.body);
+        }
+        
+        sendHeight();
+      }
+    };
+
+    checkAndSetupIframe();
+  </script>
+</body>
+</html>
